@@ -56,9 +56,9 @@ bool mqttConnect() {
 
   bool ok;
   if (strlen(config.mqttUser) > 0) {
-    ok = mqttClient.connect("ESP32-Netzwerkmonitor", config.mqttUser, config.mqttPass);
+    ok = mqttClient.connect("ESP32-Networkmonitor", config.mqttUser, config.mqttPass);
   } else {
-    ok = mqttClient.connect("ESP32-Netzwerkmonitor");
+    ok = mqttClient.connect("ESP32-Networkmonitor");
   }
 
   if (ok) {

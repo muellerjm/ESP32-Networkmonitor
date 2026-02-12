@@ -24,7 +24,7 @@ AsyncWebServer server(80);
 // Single-Page-App - eine kleine Seite, alles AJAX
 const char PAGE_SPA[] PROGMEM = R"rawliteral(
 <!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Netzwerkmonitor</title>
+<title>ESP32-Networkmonitor</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Segoe UI',sans-serif;background:#1e1e1e;color:#ccc}
@@ -60,7 +60,7 @@ button:hover{background:#444;color:#fff}
 .p.v{display:block}
 @media(max-width:600px){.fg{grid-template-columns:1fr}}
 </style></head><body><div class="w">
-<h1>Netzwerkmonitor <span id="cnt"></span> <span id="mqs" style="font-size:.7em"></span></h1>
+<h1>ESP32-Networkmonitor <span id="cnt"></span> <span id="mqs" style="font-size:.7em"></span></h1>
 <nav><a onclick="show(0)" id="t0" class="a">Status</a><a onclick="show(1)" id="t1">Geraete</a><a onclick="show(2)" id="t2">Konfiguration</a></nav>
 <div id="msg" class="msg"></div>
 <div id="p0" class="p v">

@@ -1,5 +1,5 @@
 /*
- * Netzwerkmonitor - ESP32-3248S035 (3.5" CYD USB-C)
+ * ESP32-Networkmonitor - ESP32-3248S035 (3.5" CYD USB-C)
  * Display: ST7796 480x320, Touch: XPT2046
  * RGB LED: R=GPIO4, G=GPIO17, B=GPIO16
  *
@@ -104,7 +104,7 @@ bool connectWiFi() {
 
 // --- OTA einrichten ---
 void setupOTA() {
-  ArduinoOTA.setHostname("ESP32-Netzwerkmonitor");
+  ArduinoOTA.setHostname("ESP32-Networkmonitor");
   ArduinoOTA.setPassword("passota");
 
   ArduinoOTA.onStart([]() {
@@ -183,7 +183,7 @@ void updateLED() {
 // ============================================================
 void setup() {
   Serial.begin(115200);
-  Serial.println("\n=== Netzwerkmonitor Start ===");
+  Serial.println("\n=== ESP32-Networkmonitor Start ===");
 
   // LED Pins
   pinMode(LED_R, OUTPUT);

@@ -1,6 +1,6 @@
-# Netzwerkmonitor
+# ESP32-Networkmonitor
 
-Ein ESP32-basierter Netzwerkmonitor mit 3.5" TFT-Display, der Geraete im lokalen Netzwerk per Ping, TCP und MQTT ueberwacht und den Status in Echtzeit anzeigt.
+Ein ESP32-basierter ESP32-Networkmonitor mit 3.5" TFT-Display, der Geraete im lokalen Netzwerk per Ping, TCP und MQTT ueberwacht und den Status in Echtzeit anzeigt.
 
 Software erstellt von **Joachim Mueller** und **Kumpel Claude**.
 
@@ -61,7 +61,7 @@ Software erstellt von **Joachim Mueller** und **Kumpel Claude**.
 
 ```
 +------------------------------------------------------+
-| Netzwerkmonitor  IP: 192.168.1.x  MQTT OK  [12/12] OK |
+| ESP32-Networkmonitor  IP: 192.168.1.x  MQTT OK  [12/12] OK |
 +------------------------------------------------------+
 | Name          | IP             | ms  | Fail | Status |
 +------------------------------------------------------+

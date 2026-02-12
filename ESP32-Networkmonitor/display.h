@@ -80,7 +80,7 @@ void drawHeaderFull() {
 
   // Titel
   tft.setCursor(5, 6);
-  tft.print("Netzwerkmonitor");
+  tft.print("Networkmonitor");
 
   // IP
   tft.setCursor(170, 6);
@@ -401,7 +401,7 @@ void drawBootScreen(const char* status) {
   tft.setTextColor(TFT_CYAN, TFT_BLACK);
   tft.setTextSize(2);
   tft.setCursor(10, 10);
-  tft.println("Netzwerkmonitor");
+  tft.println("ESP32-Networkmonitor");
   tft.drawFastHLine(10, 35, 460, TFT_CYAN);
 
   tft.setTextColor(TFT_DARKGREY, TFT_BLACK);
