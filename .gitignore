@@ -1,0 +1,20 @@
+# Arduino Build
+build/
+*.elf
+*.bin
+*.hex
+*.map
+
+# IDE
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Secrets (falls vorhanden)
+*.env
+credentials.json
