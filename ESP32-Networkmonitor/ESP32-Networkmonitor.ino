@@ -160,11 +160,20 @@ void setupOTA() {
 }
 
 // --- LED Status aktualisieren ---
+unsigned long ledFlashStart = 0;
+#define LED_FLASH_MS 500
+
 void triggerOkFlash() {
-  ledColor(0, 1, 0);  // sofort gruen - bleibt sichtbar waehrend Display-Update
+  ledColor(0, 1, 0);
+  ledFlashStart = millis();
+  Serial.println("LED: GRUEN Flash gestartet");
 }
 
 void updateLED() {
+  // Gruener Flash aktiv? Nicht ueberschreiben
+  if (ledFlashStart > 0 && millis() - ledFlashStart < LED_FLASH_MS) return;
+  ledFlashStart = 0;
+
   DeviceStatus overall = getOverallStatus();
 
   switch (overall) {
@@ -189,7 +198,29 @@ void setup() {
   pinMode(LED_R, OUTPUT);
   pinMode(LED_G, OUTPUT);
   pinMode(LED_B, OUTPUT);
-  ledColor(0, 0, 1);  // Blau = Boot
+
+  // LED-Test VOR tft.init - GPIO direkt testen
+  Serial.println("LED-Test VOR tft.init:");
+  Serial.printf("  LED_R=GPIO%d, LED_G=GPIO%d, LED_B=GPIO%d\n", LED_R, LED_G, LED_B);
+
+  Serial.println("  ROT (GPIO 4)");
+  digitalWrite(LED_R, LOW); digitalWrite(LED_G, HIGH); digitalWrite(LED_B, HIGH);
+  delay(800);
+
+  Serial.println("  GRUEN (GPIO 17)");
+  digitalWrite(LED_R, HIGH); digitalWrite(LED_G, LOW); digitalWrite(LED_B, HIGH);
+  delay(800);
+
+  Serial.println("  BLAU (GPIO 16)");
+  digitalWrite(LED_R, HIGH); digitalWrite(LED_G, HIGH); digitalWrite(LED_B, LOW);
+  delay(800);
+
+  Serial.println("  ALLE AN");
+  digitalWrite(LED_R, LOW); digitalWrite(LED_G, LOW); digitalWrite(LED_B, LOW);
+  delay(800);
+
+  digitalWrite(LED_R, HIGH); digitalWrite(LED_G, HIGH); digitalWrite(LED_B, HIGH);
+  Serial.println("LED-Test fertig");
 
   // Backlight
   pinMode(TFT_BL, OUTPUT);
@@ -326,8 +357,13 @@ void loop() {
         displayWake();
       }
       if (displayOn) updateSingleDevice(checked);
-      // Gruenes Aufblitzen verlaengern (200ms sichtbar)
-      delay(200);
+      // Gruener Flash - blockierend, 500ms garantiert sichtbar
+      if (devices[checked].status == STATUS_OK) {
+        digitalWrite(LED_R, HIGH);  // R aus (active low)
+        digitalWrite(LED_G, LOW);   // G an
+        digitalWrite(LED_B, HIGH);  // B aus
+        delay(500);
+      }
     }
   }
 

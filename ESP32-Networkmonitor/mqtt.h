@@ -141,16 +141,17 @@ void mqttLoop() {
         devices[i].failCount = 0;
         Serial.printf("MPING %s: OK (%d replies)\n", devices[i].name, replies);
         if (prevStatus == STATUS_FAIL) speakerPlayOk();
-      } else if (replies > 0) {
-        devices[i].status = STATUS_WARNING;
-        devices[i].failCount++;
-        Serial.printf("MPING %s: WARN (%d replies, min %d)\n", devices[i].name, replies, config.mpingMinReplies);
       } else {
-        devices[i].status = STATUS_FAIL;
         devices[i].failCount++;
-        devices[i].totalFails++;
-        Serial.printf("MPING %s: FAIL (0 replies)\n", devices[i].name);
-        if (prevStatus != STATUS_FAIL) speakerPlayFail();
+        if (replies == 0) devices[i].totalFails++;
+        if (devices[i].failCount >= 3) {
+          devices[i].status = STATUS_FAIL;
+          Serial.printf("MPING %s: FAIL (%d replies, fail %d)\n", devices[i].name, replies, devices[i].failCount);
+          if (prevStatus != STATUS_FAIL) speakerPlayFail();
+        } else {
+          devices[i].status = STATUS_WARNING;
+          Serial.printf("MPING %s: WARN (%d replies, fail %d)\n", devices[i].name, replies, devices[i].failCount);
+        }
       }
 
       // Zaehler und Fenster reset

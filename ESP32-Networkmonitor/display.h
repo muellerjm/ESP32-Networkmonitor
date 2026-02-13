@@ -99,17 +99,21 @@ void drawHeaderFull() {
     cachedMqttState = -1;
   }
 
-  // Zaehler + Status
+  // Zaehler + Status (pausierte ignorieren)
   int okCount = 0;
+  int activeCount = 0;
   for (int i = 0; i < MAX_DEVICES; i++) {
-    if (devices[i].active && devices[i].status == STATUS_OK) okCount++;
+    if (!devices[i].active) continue;
+    if (devices[i].paused) continue;
+    activeCount++;
+    if (devices[i].status == STATUS_OK) okCount++;
   }
   DeviceStatus overall = getOverallStatus();
 
   tft.setTextPadding(110);
   tft.setTextColor(TFT_WHITE, TFT_NAVY);
   char hBuf[20];
-  snprintf(hBuf, sizeof(hBuf), "[%d/%d] %s", okCount, deviceCount, statusText(overall));
+  snprintf(hBuf, sizeof(hBuf), "[%d/%d] %s", okCount, activeCount, statusText(overall));
   tft.drawString(hBuf, 370, 6);
   // Status-Wort farbig ueberzeichnen
   int xOff = 370 + tft.textWidth(hBuf) - tft.textWidth(statusText(overall));
@@ -118,7 +122,7 @@ void drawHeaderFull() {
   tft.drawString(statusText(overall), xOff, 6);
 
   cachedOkCount = okCount;
-  cachedDeviceCount = deviceCount;
+  cachedDeviceCount = activeCount;
   cachedOverall = overall;
   tft.setTextFont(1);
 }
@@ -126,8 +130,12 @@ void drawHeaderFull() {
 // Header nur bei Aenderung aktualisieren
 void drawHeader() {
   int okCount = 0;
+  int activeCount = 0;
   for (int i = 0; i < MAX_DEVICES; i++) {
-    if (devices[i].active && devices[i].status == STATUS_OK) okCount++;
+    if (!devices[i].active) continue;
+    if (devices[i].paused) continue;
+    activeCount++;
+    if (devices[i].status == STATUS_OK) okCount++;
   }
   DeviceStatus overall = getOverallStatus();
 
@@ -137,7 +145,7 @@ void drawHeader() {
     mqttState = mqttClient.connected() ? 1 : 0;
   }
 
-  if (okCount == cachedOkCount && deviceCount == cachedDeviceCount && overall == cachedOverall && mqttState == cachedMqttState) {
+  if (okCount == cachedOkCount && activeCount == cachedDeviceCount && overall == cachedOverall && mqttState == cachedMqttState) {
     return; // Keine Aenderung
   }
 
@@ -157,7 +165,7 @@ void drawHeader() {
   tft.setTextPadding(110);
   tft.setTextColor(TFT_WHITE, TFT_NAVY);
   char hBuf[20];
-  snprintf(hBuf, sizeof(hBuf), "[%d/%d] %s", okCount, deviceCount, statusText(overall));
+  snprintf(hBuf, sizeof(hBuf), "[%d/%d] %s", okCount, activeCount, statusText(overall));
   tft.drawString(hBuf, 370, 6);
   int xOff = 370 + tft.textWidth(hBuf) - tft.textWidth(statusText(overall));
   tft.setTextPadding(0);
@@ -165,7 +173,7 @@ void drawHeader() {
   tft.drawString(statusText(overall), xOff, 6);
 
   cachedOkCount = okCount;
-  cachedDeviceCount = deviceCount;
+  cachedDeviceCount = activeCount;
   cachedOverall = overall;
   tft.setTextFont(1);
 }
@@ -251,11 +259,11 @@ void drawDeviceRow(int row, int deviceIdx) {
   tft.setTextFont(1);
 }
 
-// FAIL-Geraete zaehlen
+// FAIL-Geraete zaehlen (pausierte ignorieren)
 int countFailDevices() {
   int n = 0;
   for (int i = 0; i < MAX_DEVICES; i++) {
-    if (devices[i].active && devices[i].status == STATUS_FAIL) n++;
+    if (devices[i].active && !devices[i].paused && devices[i].status == STATUS_FAIL) n++;
   }
   return n;
 }

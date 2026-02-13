@@ -38,7 +38,7 @@ uint16_t checkTCP(const char* ip, uint16_t port) {
 uint16_t checkPing(const char* ip) {
   IPAddress addr;
   if (!addr.fromString(ip)) return 0;
-  if (Ping.ping(addr, 3)) {
+  if (Ping.ping(addr, 5)) {
     return (uint16_t)Ping.averageTime();
   }
   return 0;
@@ -48,19 +48,21 @@ uint16_t checkPing(const char* ip) {
 int checkNextDevice() {
   if (deviceCount == 0) return -1;
 
-  // Naechstes aktives Geraet finden
-  int idx = findNextActiveDevice(currentCheckIndex);
+  // Naechstes PING/TCP-Geraet finden (MPING wird von mqttLoop verwaltet)
+  int idx = -1;
+  for (int attempts = 0; attempts < MAX_DEVICES; attempts++) {
+    int candidate = findNextActiveDevice(currentCheckIndex);
+    if (candidate < 0) return -1;
+    currentCheckIndex = (candidate + 1) % MAX_DEVICES;
+    if (devices[candidate].checkType != CHECK_MPING) {
+      idx = candidate;
+      break;
+    }
+  }
   if (idx < 0) return -1;
 
   checkingDeviceIndex = idx;
   Device& dev = devices[idx];
-
-  // MPING-Geraete werden von mqtt.h verwaltet
-  if (dev.checkType == CHECK_MPING) {
-    currentCheckIndex = (idx + 1) % MAX_DEVICES;
-    checkingDeviceIndex = -1;
-    return -1;
-  }
 
   // Zeile blau hinterlegen BEVOR der Check blockiert
   updateSingleDevice(idx);
@@ -100,8 +102,6 @@ int checkNextDevice() {
     }
   }
 
-  // Weiter zum naechsten
-  currentCheckIndex = (idx + 1) % MAX_DEVICES;
   lastCheckedDeviceIndex = idx;
   checkingDeviceIndex = -1;
   return idx;
@@ -112,12 +112,13 @@ unsigned long getCheckDelay() {
   return (unsigned long)config.checkInterval * 1000UL;
 }
 
-// Gesamt-Status ermitteln
+// Gesamt-Status ermitteln (pausierte Geraete ignorieren)
 DeviceStatus getOverallStatus() {
   DeviceStatus worst = STATUS_UNKNOWN;
   bool hasOK = false;
   for (int i = 0; i < MAX_DEVICES; i++) {
     if (!devices[i].active) continue;
+    if (devices[i].paused) continue;
     if (devices[i].status == STATUS_FAIL) return STATUS_FAIL;
     if (devices[i].status == STATUS_WARNING) worst = STATUS_WARNING;
     if (devices[i].status == STATUS_OK) hasOK = true;
