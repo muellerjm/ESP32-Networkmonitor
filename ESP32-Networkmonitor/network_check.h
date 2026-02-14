@@ -92,7 +92,7 @@ int checkNextDevice() {
   } else {
     dev.failCount++;
     dev.totalFails++;
-    if (dev.failCount >= 3) {
+    if (dev.failCount >= config.failThreshold) {
       dev.status = STATUS_FAIL;
       Serial.println("-> FAIL");
       if (prevStatus != STATUS_FAIL) speakerPlayFail();

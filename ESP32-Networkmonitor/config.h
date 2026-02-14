@@ -30,7 +30,7 @@ struct Device {
   uint8_t mpingReplyCount;     // Antwort-Zaehler im aktuellen Fenster
   unsigned long mpingWindowStart; // Fenster-Startzeit (millis)
   DeviceStatus status;
-  uint8_t failCount;      // konsekutive Fehlschlaege (0-2=WARN, 3+=FAIL)
+  uint8_t failCount;      // konsekutive Fehlschlaege (< failThreshold=WARN, >=FAIL)
   uint16_t totalFails;    // Gesamtzahl Fehlschlaege seit Boot
   uint16_t responseTime;  // letzte Antwortzeit in ms
   time_t lastOkTime;      // Zeitpunkt des letzten OK (epoch)
@@ -48,6 +48,7 @@ struct Config {
   char dns[16];
   uint16_t checkInterval;  // Sekunden (Standard: 60)
   int8_t utcOffset;        // Stunden Offset zu UTC (z.B. 1 = CET, 2 = CEST)
+  uint8_t failThreshold;   // Fehlversuche bis FAIL (Standard: 3, darunter WARNING)
   // MQTT
   char mqttBroker[64];
   uint16_t mqttPort;       // Standard: 1883

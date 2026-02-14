@@ -27,6 +27,7 @@ void loadConfig() {
   memset(config.dns, 0, sizeof(config.dns));
   config.checkInterval = 60;
   config.utcOffset = 1;  // CET
+  config.failThreshold = 3;
   // MQTT Defaults
   memset(config.mqttBroker, 0, sizeof(config.mqttBroker));
   config.mqttPort = 1883;
@@ -67,6 +68,7 @@ void loadConfig() {
   strlcpy(config.dns, doc["dns"] | "", sizeof(config.dns));
   config.checkInterval = doc["interval"] | 60;
   config.utcOffset = doc["utcOffset"] | 1;
+  config.failThreshold = doc["failThreshold"] | 3;
   // MQTT
   strlcpy(config.mqttBroker, doc["mqttBroker"] | "", sizeof(config.mqttBroker));
   config.mqttPort = doc["mqttPort"] | 1883;
@@ -96,6 +98,7 @@ void saveConfig() {
   doc["dns"] = config.dns;
   doc["interval"] = config.checkInterval;
   doc["utcOffset"] = config.utcOffset;
+  doc["failThreshold"] = config.failThreshold;
   // MQTT
   doc["mqttBroker"] = config.mqttBroker;
   doc["mqttPort"] = config.mqttPort;

@@ -108,6 +108,7 @@ button:hover{background:#444;color:#fff}
 <div class="fg">
 <label>Intervall (s)</label><input type="number" id="cv" min="2" max="3600">
 <label>UTC Offset</label><input type="number" id="cu" min="-12" max="14">
+<label>Checks bis FAIL</label><input type="number" id="ft" min="1" max="20" title="Anzahl Fehlversuche bis FAIL (darunter WARNING)">
 </div>
 <h2>MQTT</h2>
 <div class="fg">
@@ -184,12 +185,12 @@ function lc(){
 fetch('/api/config').then(r=>r.json()).then(c=>{
 $('cs').value=c.ssid||'';$('cp').value=c.pass||'';$('cd').checked=c.dhcp!==false;
 $('ci').value=c.ip||'';$('cg').value=c.gw||'';$('cn').value=c.sn||'255.255.255.0';$('cx').value=c.dns||'';
-$('cv').value=c.interval||60;$('cu').value=c.utcOffset!=null?c.utcOffset:1;
+$('cv').value=c.interval||60;$('cu').value=c.utcOffset!=null?c.utcOffset:1;$('ft').value=c.failThreshold||3;
 $('mb').value=c.mqttBroker||'';$('mp').value=c.mqttPort||1883;$('mu').value=c.mqttUser||'';$('mw').value=c.mqttPass||'';
 $('mi').value=c.mpingInterval||5;$('mf').value=c.mpingWindow||25;$('mr').value=c.mpingMinReplies||4;
 $('dto').value=c.displayTimeout||0;$('se').checked=c.speakerEnabled!==false;$('sf2').value=c.failMelody||'';$('so').value=c.okMelody||'';td()})}
 function sc(){
-let c={ssid:$('cs').value,pass:$('cp').value,dhcp:$('cd').checked,ip:$('ci').value,gw:$('cg').value,sn:$('cn').value,dns:$('cx').value,interval:+$('cv').value||60,utcOffset:+$('cu').value||0,
+let c={ssid:$('cs').value,pass:$('cp').value,dhcp:$('cd').checked,ip:$('ci').value,gw:$('cg').value,sn:$('cn').value,dns:$('cx').value,interval:+$('cv').value||60,utcOffset:+$('cu').value||0,failThreshold:+$('ft').value||3,
 mqttBroker:$('mb').value,mqttPort:+$('mp').value||1883,mqttUser:$('mu').value,mqttPass:$('mw').value,
 mpingInterval:+$('mi').value||5,mpingWindow:+$('mf').value||25,mpingMinReplies:+$('mr').value||4,
 displayTimeout:+$('dto').value||0,speakerEnabled:$('se').checked,failMelody:$('sf2').value,okMelody:$('so').value};
@@ -260,6 +261,7 @@ void handleGetConfig(AsyncWebServerRequest* request) {
   doc["dns"] = config.dns;
   doc["interval"] = config.checkInterval;
   doc["utcOffset"] = config.utcOffset;
+  doc["failThreshold"] = config.failThreshold;
   doc["mqttBroker"] = config.mqttBroker;
   doc["mqttPort"] = config.mqttPort;
   doc["mqttUser"] = config.mqttUser;
@@ -426,6 +428,7 @@ void setupWebServer() {
     strlcpy(config.dns, obj["dns"] | "", sizeof(config.dns));
     config.checkInterval = obj["interval"] | 60;
     config.utcOffset = obj["utcOffset"] | 1;
+    config.failThreshold = obj["failThreshold"] | 3;
     strlcpy(config.mqttBroker, obj["mqttBroker"] | "", sizeof(config.mqttBroker));
     config.mqttPort = obj["mqttPort"] | 1883;
     strlcpy(config.mqttUser, obj["mqttUser"] | "", sizeof(config.mqttUser));
